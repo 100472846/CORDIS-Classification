@@ -1,0 +1,11 @@
+Modelo,Real,Predicha,Misma rama,Frecuencia
+LR,physical sciences,nanotechnology,False,43
+LR,biological sciences,basic medicine,False,42
+LR,clinical medicine,medical engineering,False,40
+LR,clinical medicine,basic medicine,True,37
+LR,basic medicine,health sciences,True,35
+MLP,biological sciences,basic medicine,False,50
+MLP,computer and information sciences,"electrical engineering, electronic engineering, information engineering",False,45
+MLP,clinical medicine,basic medicine,True,39
+MLP,basic medicine,clinical medicine,True,36
+MLP,biological sciences,clinical medicine,False,33

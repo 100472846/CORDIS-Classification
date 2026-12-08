@@ -1,0 +1,40 @@
+label_l2,label_l2_code,label_l1
+health sciences,33,Medical and health sciences
+basic medicine,35,Medical and health sciences
+medical biotechnology,37,Medical and health sciences
+clinical medicine,39,Medical and health sciences
+other medical sciences,41,Medical and health sciences
+physical sciences,43,Natural sciences
+earth and related environmental sciences,45,Natural sciences
+computer and information sciences,47,Natural sciences
+biological sciences,49,Natural sciences
+mathematics,51,Natural sciences
+chemical sciences,53,Natural sciences
+medical engineering,57,Engineering and technology
+other engineering and technologies,59,Engineering and technology
+industrial biotechnology,61,Engineering and technology
+materials engineering,63,Engineering and technology
+chemical engineering,65,Engineering and technology
+environmental engineering,67,Engineering and technology
+nanotechnology,69,Engineering and technology
+environmental biotechnology,71,Engineering and technology
+"electrical engineering, electronic engineering, information engineering",73,Engineering and technology
+mechanical engineering,75,Engineering and technology
+civil engineering,77,Engineering and technology
+agricultural biotechnology,79,Agricultural sciences
+"agriculture, forestry, and fisheries",81,Agricultural sciences
+animal and dairy science,83,Agricultural sciences
+veterinary sciences,87,Agricultural sciences
+law,89,Social sciences
+economics and business,91,Social sciences
+psychology,93,Social sciences
+political sciences,97,Social sciences
+social geography,99,Social sciences
+sociology,101,Social sciences
+media and communications,103,Social sciences
+educational sciences,105,Social sciences
+languages and literature,107,Humanities
+arts,109,Humanities
+"philosophy, ethics and religion",111,Humanities
+history and archaeology,113,Humanities
+other humanities,115,Humanities
