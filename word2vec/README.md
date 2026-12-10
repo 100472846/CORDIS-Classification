@@ -312,3 +312,13 @@ Word2Vec proporciona representaciones compactas de 200 dimensiones y elevada cob
 El promedio de embeddings no conserva el orden ni el contexto específico, la búsqueda secuencial no garantiza un óptimo global y la incertidumbre estimada no incluye toda la variabilidad del entrenamiento. La comparación con TF-IDF y Transformers, y la generación reproducible de las particiones desde el dataset bruto, corresponden a la integración común del proyecto.
 
 **Material complementario:** [notebook experimental](notebooks/Word2Vec.ipynb), [resultados numéricos](results/) y [figuras](figures/).
+
+## 9. Extensión: clasificación jerárquica
+
+Como ampliación del proyecto básico, se ha desarrollado un clasificador jerárquico basado en una MLP L1 y seis redes neuronales especializadas en las correspondientes subcategorías L2 de EuroSciVoc.
+
+Se compara esta arquitectura con la clasificación plana, incluyendo un experimento con oráculo, bootstrap pareado y análisis de propagación de errores.
+
+La clasificación jerárquica obtiene un Macro-F1 del 29,73 %, frente al 32,84 % del modelo plano. El experimento con oráculo alcanza el 49,74 %, identificándose la predicción de la raíz como el principal cuello de botella.
+
+[Consultar la memoria completa de la extensión jerárquica](extension_jerarquica/README.md).
