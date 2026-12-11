@@ -138,3 +138,17 @@ TF-IDF permitió obtener clasificadores de referencia sólidos para la clasifica
 # 9. Archivos y reproducibilidad
 
 Resultados asociados: CORDIS_TFIDF_RL.zip, CORDIS_TFIDF_SVM.zip, CORDIS_TFIDF_SVM_L1.zip y CORDIS_Extension_Metadatos.zip. Incluyen métricas de test, predicciones, matrices de confusión, intervalos bootstrap y, en el caso de la extensión, validación y gráfica comparativa. Los notebooks y el procedimiento para obtener y generar las particiones deben documentarse para reproducir los experimentos. Los CSV de datos y el archivo original `projects.xlsx` se mantienen fuera del repositorio y se cargan desde rutas locales; los ZIP por sí solos no sustituyen al código.
+
+
+## Reproducibilidad
+
+Los experimentos de TF-IDF pueden reproducirse utilizando los scripts
+de entrenamiento, evaluación y predicción incluidos en esta carpeta.
+
+Las instrucciones para preparar el entorno, instalar las dependencias,
+organizar los datos y ejecutar los modelos están disponibles en:
+
+[Instrucciones de reproducción](INSTRUCCIONES.md)
+
+Los experimentos originales también se encuentran en `notebooks/`.
+
