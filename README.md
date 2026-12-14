@@ -22,7 +22,7 @@ Se utilizan 31.982 proyectos etiquetados, distribuidos en tres particiones:
 | Test | 4.798 |
 | **Total** | **31.982** |
 
-Para el experimento de segundo nivel se consideran 39 categorías EuroSciVoc. En el experimento de primer nivel, las etiquetas se agrupan en seis categorías utilizando la jerarquía recogida en `SciVocCodes.xlsx`, concretamente los campos `full_code` y `full_path`.
+Para el experimento de segundo nivel se consideran 39 categorías EuroSciVoc. En el experimento de primer nivel, las etiquetas se agrupan en seis categorías utilizando la jerarquía recogida en `SciVocCodes.xlsx`.
 
 La distribución de entrenamiento de las seis categorías de primer nivel es:
 
@@ -115,7 +115,6 @@ El mejor checkpoint es `checkpoint-6500`, con **Macro-F1 de validación = 0,4177
 | Proyectos de test | 4.798 |
 | Categorías | 39 |
 
-Entre las categorías con mayor F1 destacan los códigos EuroSciVoc 39 (0,689), 43 (0,682), 37 (0,679), 99 (0,677) y 111 (0,667). Seis categorías presentan F1 igual a cero y tienen soportes reducidos, por lo que sus estimaciones deben interpretarse con cautela.
 
 ![Matriz de confusión normalizada de BERT Fine-tuning de segundo nivel](docs/figures/matriz_confusion_bert_finetuning_nivel2_normalizada.png)
 
@@ -212,7 +211,7 @@ Los notebooks requieren los archivos de datos generados durante el proyecto:
 - `SciVocCodes.xlsx`: taxonomía EuroSciVoc, necesaria para construir las etiquetas de primer nivel.
 - `bert_embeddings.npz`: embeddings BERT precalculados, necesarios para los experimentos de regresión logística y MLP.
 
-El archivo `bert_embeddings.npz` se genera en el notebook de extracción de embeddings. Dado su tamaño, puede distribuirse mediante un enlace externo de descarga en lugar de incluirlo directamente en el repositorio GitHub. El fichero original `projects.xlsx` no debe subirse al repositorio, de acuerdo con las condiciones del proyecto.
+El archivo `bert_embeddings.npz` se genera en el notebook de extracción de embeddings.
 
 ## 10. Reproducibilidad
 
