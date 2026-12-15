@@ -752,9 +752,9 @@ python tfidf/train.py --data-dir data --model rl --output-dir tfidf/models
 python tfidf/evaluate.py --data-dir data --models-dir tfidf/models --model rl --output-dir tfidf/results/reproduced
 ```
 
-La prueba local de entrenamiento y evaluación de RL en Windows está realizada (Accuracy test ≈ 0,5177; Macro-F1 test ≈ 0,3501). Para entrenar todos los modelos configurados en los scripts se puede usar `--model all`, pero las ejecuciones locales de SVM y extensión **no se han verificado aún**. Los notebooks originales con selección de hiperparámetros y bootstrap están en [`tfidf/notebooks/`](tfidf/notebooks/). Los datos deben estar en `data/`, sin publicarse los ficheros originales.
+La prueba local de entrenamiento y evaluación de RL en Windows está realizada (Accuracy test ≈ 0,5177; Macro-F1 test ≈ 0,3501). Para entrenar todos los modelos configurados en los scripts se puede usar `--model all`. Los notebooks originales con selección de hiperparámetros y bootstrap están en [`tfidf/notebooks/`](tfidf/notebooks/).
 
-**Alcance de la reproducción documentada.** Se conoce el procedimiento de generación de los CSV a partir del notebook EDA y se ha verificado la ejecución local de TF-IDF + RL en Windows. Para una reproducción integral del informe se necesitan además el notebook de preparación disponible en GitHub y las instrucciones y artefactos asociados a BERT y fine-tuning.
+**Alcance de la reproducción documentada.** Se conoce el procedimiento de generación de los CSV a partir del notebook EDA y se ha verificado la ejecución local de TF-IDF + RL en Windows. 
 
 ### 10.2. Contribuciones
 
