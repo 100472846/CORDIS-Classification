@@ -1,0 +1,12 @@
+{
+    "modelo": "MLP inicial",
+    "mejor_epoca": 25,
+    "macro_f1_entrenamiento": 0.34397917482267387,
+    "macro_f1_validacion": 0.28625933395609,
+    "accuracy_entrenamiento": 0.3729843212578729,
+    "accuracy_validacion": 0.3723160308526162,
+    "loss_entrenamiento": 1.5292880803308522,
+    "loss_validacion": 3.0647450773285807,
+    "tiempo_entrenamiento_segundos": 25.351537942886353,
+    "dispositivo": "cpu"
+}

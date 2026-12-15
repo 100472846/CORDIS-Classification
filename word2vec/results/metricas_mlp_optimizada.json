@@ -1,0 +1,14 @@
+{
+    "modelo": "MLP Word2Vec optimizada",
+    "seed": 42,
+    "mejor_epoca": 21,
+    "macro_f1_validacion": 0.33393928862125355,
+    "accuracy_validacion": 0.45007296226808424,
+    "loss_entrenamiento": 1.4538744948776436,
+    "loss_validacion": 2.1244224503610836,
+    "tiempo_entrenamiento_segundos": 20.90601134300232,
+    "macro_f1_media_semillas": 0.32430652083565714,
+    "macro_f1_std_semillas": 0.008352115435721221,
+    "accuracy_media_semillas": 0.4452088110624696,
+    "accuracy_std_semillas": 0.0046113987973141835
+}
