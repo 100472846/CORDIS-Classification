@@ -734,9 +734,7 @@ La prueba local de entrenamiento y evaluación de RL en Windows está realizada 
 | Integrante | Contribución |
 | --- | --- |
 | Rodrigo Ruiz Bustos | Word2Vec, regresión logística, MLP PyTorch, optimización, evaluación, análisis de incertidumbre y errores, clasificación L1, extensión jerárquica, scripts y documentación de reproducibilidad. |
-| Trabajo común (autoría por confirmar) | Preparación de datos, construcción de etiquetas y partición estratificada. |
 | Alin Nedelcu | TF-IDF, regresión logística, SVM L2/L1, extensión sobre texto y metadatos, análisis estadístico, notebooks, scripts y documentación específica de reproducibilidad. |
-| Responsable de BERT (identificación por el equipo) | Embeddings contextuales, clasificación sobre BERT congelado y fine-tuning del Transformer. |
+| Paulino Merlo Sánchez | Preparación de datos, embeddings contextuales, clasificación sobre BERT congelado y fine-tuning del Transformer. |
 
-**Reconocimiento de autoría.** El reparto de la preparación común y la identificación formal del responsable de BERT deben confirmarse en la declaración de contribuciones que acompaña a la entrega. Las fuentes externas de código, modelos y material deben citarse junto a los recursos utilizados.
 
