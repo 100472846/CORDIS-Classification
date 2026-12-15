@@ -12,11 +12,10 @@ Informe del proyecto final. Se estudia la clasificación multiclase de resúmene
 4. [Representación TF-IDF](#4-representaci%C3%B3n-tf-idf)
 5. [Representación Word2Vec](#5-representaci%C3%B3n-word2vec)
 6. [Embeddings contextuales](#6-embeddings-contextuales)
-7. [Fine-tuning de un Transformer](#7-fine-tuning-de-un-transformer)
-8. [Comparación global y discusión](#8-comparaci%C3%B3n-global-y-discusi%C3%B3n)
-9. [Extensiones: jerarquía EuroSciVoc y aportación del texto](#9-extensiones-jerarqu%C3%ADa-euroscivoc-y-aportaci%C3%B3n-del-texto)
-10. [Conclusiones y limitaciones globales](#10-conclusiones-y-limitaciones-globales)
-11. [Reproducibilidad y contribuciones](#11-reproducibilidad-y-contribuciones)
+7. [Comparación global y discusión](#7-comparaci%C3%B3n-global-y-discusi%C3%B3n)
+8. [Extensiones: jerarquía EuroSciVoc y aportación del texto](#8-extensiones-jerarqu%C3%ADa-euroscivoc-y-aportaci%C3%B3n-del-texto)
+9. [Conclusiones y limitaciones globales](#9-conclusiones-y-limitaciones-globales)
+10. [Reproducibilidad y contribuciones](#10-reproducibilidad-y-contribuciones)
 
 ## 1. Planteamiento del problema
 
