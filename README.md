@@ -465,9 +465,37 @@ El promedio de embeddings no conserva el orden ni el contexto específico, la b�
 
 ## 6. Embeddings contextuales
 
+BERT (Bidirectional Encoder Representations from Transformers) es un modelo de lenguaje basado en la arquitectura Transformer, diseñado para obtener representaciones contextuales del texto. A diferencia de los métodos tradicionales de representación textual, que asignan un valor o vector a cada palabra independientemente de su contexto, BERT tiene en cuenta las relaciones entre las palabras de una secuencia para construir sus representaciones.
+
+Su principal característica es el procesamiento bidireccional del lenguaje. Esto significa que, al representar una palabra, el modelo utiliza simultáneamente la información de las palabras que aparecen antes y después de ella. De esta manera, una misma palabra puede obtener representaciones diferentes dependiendo del contexto en el que aparezca.
+
+### Arquitectura y procesamiento del texto
+
+El funcionamiento de BERT comienza con la tokenización del texto. El contenido se divide en unidades denominadas tokens, que pueden corresponder a palabras completas o fragmentos de palabras. A continuación, cada token se transforma en una representación numérica que incorpora información sobre el propio token y su posición dentro de la secuencia.
+
+Estas representaciones se procesan mediante una serie de capas Transformer Encoder. En cada capa se utiliza el mecanismo de self-attention (autoatención), que permite al modelo identificar las relaciones entre los distintos tokens de una secuencia y asignar diferentes niveles de importancia a la información que aportan. Como resultado, cada token obtiene una representación contextualizada que depende del conjunto del texto.
+
+BERT se preentrena sobre grandes cantidades de texto mediante tareas de aprendizaje autosupervisado. En su entrenamiento original se emplea principalmente el objetivo de Masked Language Modeling (MLM), que consiste en ocultar determinados tokens y entrenar al modelo para predecirlos a partir del contexto restante. Este proceso permite aprender patrones lingüísticos y relaciones semánticas sin necesitar etiquetas manuales para cada texto.
+
+### Adaptación a la clasificación de textos
+
+Una vez preentrenado, BERT puede utilizarse para diferentes tareas de procesamiento del lenguaje natural. En clasificación de textos, se incorpora una capa clasificadora que utiliza la información contextual generada por el modelo para asignar una categoría al documento.
+
+En este proyecto se ha utilizado bert-base-uncased, una variante de BERT Base que procesa el texto en minúsculas. Este modelo genera representaciones de 768 dimensiones para cada token y admite secuencias de hasta 512 tokens en nuestra configuración experimental.
+
+Se han explorado dos estrategias de utilización:
+
+- **BERT congelado**: se mantienen fijos los parámetros del modelo preentrenado y se extraen representaciones vectoriales de los textos. Para obtener un único vector por proyecto, se aplica mean pooling, que calcula la media de las representaciones de los tokens válidos, excluyendo las posiciones de relleno mediante la máscara de atención. Los vectores resultantes, de 768 dimensiones, se utilizan posteriormente como entrada de clasificadores independientes, concretamente regresión logística y una red neuronal MLP.
+
+- **BERT fine-tuning**: se añade una capa de clasificación al modelo y se ajustan los parámetros de BERT durante el entrenamiento con los proyectos etiquetados. De esta forma, el modelo adapta las representaciones que genera a las características específicas de la tarea de clasificación temática. Se realizaron experimentos tanto con las 39 categorías EuroSciVoc de segundo nivel como con las 6 categorías de primer nivel.
+
+En conjunto, BERT permite aprovechar información contextual y semántica del lenguaje para representar los resúmenes de los proyectos y clasificarlos según su temática.
+
+### 6.1 BERT congelado
+
 Se evaluó la extracción de representaciones con **`bert-base-uncased`** manteniendo congelados los pesos del codificador. De acuerdo con la documentación de la comparación del equipo, cada documento se representa mediante embeddings contextuales de **768 dimensiones**, obtenidos aplicando *mean pooling* sobre las representaciones de tokens válidos según la máscara de atención; la longitud máxima indicada es de **512 tokens**.
 
-Se utilizaron dos clasificadores sobre estas representaciones precomputadas: regresión logística y una MLP implementada en PyTorch. Los resultados comunicados en test de nivel 2 son:
+Se utilizaron dos clasificadores sobre estas representaciones precomputadas: regresión logística y una MLP implementada en PyTorch. Los resultados comunicados en test de nivel 2 tras las respectivas optimizacioners son:
 
 | Representación | Clasificador | Accuracy test | Macro-F1 test |
 | --- | --- | ---: | ---: |
@@ -476,9 +504,9 @@ Se utilizaron dos clasificadores sobre estas representaciones precomputadas: reg
 
 La MLP logra una accuracy algo mayor, mientras que la regresión logística presenta un macro-F1 ligeramente superior. Los valores proceden del documento comparativo del equipo; el procedimiento exacto de entrenamiento, validación y extracción deberá contrastarse con el notebook definitivo antes de afirmar una reproducción independiente.
 
-## 7. Fine-tuning de un Transformer
+### 6.2. Fine-tuning de un Transformer
 
-A diferencia de extraer embeddings congelados, el **fine-tuning** adapta los parámetros de BERT a las etiquetas EuroSciVoc, con una capa de clasificación supervisada. El documento comparativo del equipo identifica el modelo como **BERT Base (`bert-base-uncased`)**.
+A diferencia de extraer embeddings congelados, el **fine-tuning** adapta los parámetros de BERT a las etiquetas EuroSciVoc, con una capa de clasificación supervisada. Se emplea el mismo **BERT Base (`bert-base-uncased`)**.
 
 | Nivel | Modelo | Accuracy test | Macro-F1 test |
 | --- | --- | ---: | ---: |
@@ -489,11 +517,11 @@ Para L2, frente al modelo **BERT congelado + regresión logística**, el ajuste 
 
 La evidencia actualmente incorporada recoge arquitectura general y resultados comunicados, no la configuración fina de optimización (épocas, tasa de aprendizaje, *batch size*, selección de checkpoint y semillas) ni su reproducción externa; estos detalles deben documentarse desde el código de BERT para que la sección sea plenamente auditable.
 
-## 8. Comparación global y discusión
+## 7. Comparación global y discusión
 
 Los resultados siguientes combinan los experimentos comunicados por los integrantes del grupo. Para **Word2Vec y TF-IDF** se conservan las métricas obtenidas en sus experimentos; los valores de **BERT** se incorporan a partir del documento de comparación del equipo. Las comparaciones directas son descriptivas mientras no se complete la comprobación cruzada de identificadores y un análisis estadístico pareado entre las mejores representaciones.
 
-### 8.1. Comparación L2: 39 categorías
+### 7.1. Comparación L2: 39 categorías
 
 | Representación | Clasificador | Macro-F1 test | Accuracy test |
 | --- | --- | ---: | ---: |
@@ -508,7 +536,7 @@ Los resultados siguientes combinan los experimentos comunicados por los integran
 
 **BERT con fine-tuning** alcanza el mejor macro-F1 y la mejor accuracy en L2 entre las configuraciones evaluadas. Por macro-F1, la segunda configuración es **TF-IDF + SVM** (0,3575). En TF-IDF, regresión logística y SVM ofrecen resultados cercanos; Word2Vec mejora notablemente al utilizar la MLP frente a su regresión logística. Los clasificadores entrenados sobre BERT congelado no superan a TF-IDF en macro-F1.
 
-### 8.2. Comparación L1: seis categorías
+### 7.2. Comparación L1: seis categorías
 
 | Representación | Estrategia | Macro-F1 test | Accuracy test |
 | --- | --- | ---: | ---: |
@@ -520,7 +548,7 @@ Los resultados siguientes combinan los experimentos comunicados por los integran
 
 En L1 se mantiene el mismo orden por mejor macro-F1 reportado: **BERT fine-tuning (0,6770) > TF-IDF SVM (0,6278) > Word2Vec MLP directa (0,6033)**. Esta comparación describe tareas de seis clases; el macro-F1 L1 no es directamente comparable con el macro-F1 L2, porque cambian las etiquetas y la dificultad de clasificación. El agrupamiento TF-IDF L1 empleado se debe contrastar con la taxonomía oficial para certificar la correspondencia jerárquica.
 
-### 8.3. Ranking de representaciones
+### 7.3. Ranking de representaciones
 
 | Nivel | 1.ª representación | 2.ª representación | 3.ª representación |
 | --- | --- | --- | --- |
@@ -529,7 +557,7 @@ En L1 se mantiene el mismo orden por mejor macro-F1 reportado: **BERT fine-tunin
 
 El orden observado es el mismo en ambos niveles. Este ranking refleja **las mejores configuraciones reportadas en test**, no demuestra que la representación por sí sola sea responsable de toda la diferencia: cambian también arquitecturas y procedimientos de optimización. Tampoco equivale a una prueba de significación entre métodos.
 
-### 8.4. Análisis de errores entre categorías
+### 7.4. Análisis de errores entre categorías
 
 La matriz de confusión normalizada de la **MLP optimizada de Word2Vec** ilustra confusiones entre categorías L2; las líneas separadoras agrupan categorías relacionadas jerárquicamente. La figura es la conservada en la documentación Word2Vec.
 
@@ -541,11 +569,11 @@ El **desbalance** también influye: las categorías con pocos ejemplos suelen pr
 
 Las matrices y métricas detalladas de TF-IDF se encuentran en [su sección](#4-representación-tf-idf) y en [sus resultados](tfidf/results/); la evaluación jerárquica de Word2Vec se describe en [la extensión correspondiente](#9-extensiones-jerarquía-euroscivoc-y-aportación-del-texto).
 
-## 9. Extensiones: jerarquía EuroSciVoc y aportación del texto
+## 8. Extensiones: jerarquía EuroSciVoc y aportación del texto
 
 Documentación específica: [README de la extensión](word2vec/extension_jerarquica/README.md).
 
-### 9.1. Objetivo y arquitectura
+### 8.1. Objetivo y arquitectura
 
 Esta extensión estudia si aprovechar explícitamente la jerarquía de EuroSciVoc mejora la clasificación temática de proyectos CORDIS. Se compara la MLP plana optimizada de 39 categorías L2 con una arquitectura de dos etapas: una MLP que predice una de las seis raíces L1 y seis MLP especialistas que distinguen las subcategorías de cada raíz.
 
@@ -555,7 +583,7 @@ Esta extensión estudia si aprovechar explícitamente la jerarquía de EuroSciVo
 
 La hipótesis es que reducir el espacio de categorías facilita la discriminación entre subcategorías, aunque los errores de selección de la raíz pueden contrarrestar esta ventaja.
 
-### 9.2. Metodología experimental
+### 8.2. Metodología experimental
 
 Se reutilizan los embeddings Word2Vec, el escalado, las particiones y los modelos L1 y L2 del [proyecto básico](word2vec/README.md). No se vuelve a ajustar la representación textual.
 
@@ -577,7 +605,7 @@ No se realiza una nueva búsqueda de hiperparámetros. Se comparan tres estrateg
 - **Jerárquica:** selección de la raíz mediante la MLP L1 y predicción L2 mediante el especialista correspondiente.
 - **Oráculo:** selección del especialista mediante la raíz verdadera. Es una referencia diagnóstica, no un sistema utilizable en inferencia real.
 
-### 9.3. Entrenamiento de especialistas
+### 8.3. Entrenamiento de especialistas
 
 | Especialista | Mejor época | Macro-F1 (%) | Accuracy (%) |
 | --- | --- | --- | --- |
@@ -592,7 +620,7 @@ El entrenamiento completo duró 34.90 segundos en CPU en la sesión de Colab uti
 
 [Resultados de validación](word2vec/extension_jerarquica/results/resultados_validacion_especialistas.csv) · [Historial de entrenamiento](word2vec/extension_jerarquica/results/historial_especialistas.csv)
 
-### 9.4. Evaluación sobre test
+### 8.4. Evaluación sobre test
 
 Las tres estrategias se evalúan sobre los mismos 4798 proyectos, calculando Macro-F1 sobre las 39 categorías y accuracy. Se verifica que el modelo plano reproduce sus resultados originales.
 
@@ -610,7 +638,7 @@ La jerarquía rígida pierde 12 aciertos netos y 3.12 puntos porcentuales de Mac
 
 [Resultados sobre test](word2vec/extension_jerarquica/results/comparacion_jerarquica_test.csv)
 
-### 9.5. Incertidumbre estadística
+### 8.5. Incertidumbre estadística
 
 Se aplica bootstrap pareado con 2000 remuestreos, semilla 42 y las mismas observaciones remuestreadas para ambos modelos. Se mantienen las 39 etiquetas al calcular Macro-F1. Los intervalos percentiles del 95 % corresponden a la diferencia jerárquica menos plana.
 
@@ -623,7 +651,7 @@ La reducción de Macro-F1 es estadísticamente significativa bajo este procedimi
 
 [Intervalos de confianza](word2vec/extension_jerarquica/results/bootstrap_jerarquico.csv) · [Remuestreos](word2vec/extension_jerarquica/results/remuestreos_bootstrap_jerarquico.csv)
 
-### 9.6. Propagación de errores
+### 8.6. Propagación de errores
 
 | Resultado | Proyectos | Porcentaje del test |
 | --- | --- | --- |
@@ -637,23 +665,23 @@ De los 2663 errores totales, el 63.39 % se origina en la primera etapa y el 36.6
 
 [Descomposición de errores](word2vec/extension_jerarquica/results/propagacion_errores.csv)
 
-### 9.7. Conclusiones y limitaciones
+### 8.7. Conclusiones y limitaciones
 
 La clasificación jerárquica con selección rígida de la raíz no mejora la MLP plana en las condiciones estudiadas. La pérdida de Macro-F1 es significativa, mientras que la diferencia de accuracy no lo es. El experimento con oráculo muestra que los especialistas tienen potencial cuando se dispone de la raíz correcta, pero no demuestra por sí solo que la especialización sea superior a un clasificador plano condicionado a esa misma información.
 
 La identificación de la raíz es el principal cuello de botella. Como limitaciones, los especialistas no se optimizaron individualmente, el sistema utiliza más parámetros totales que el clasificador plano y no se exploraron estrategias de enrutamiento probabilístico ni múltiples semillas para la extensión. Se mantiene la MLP plana como referencia Word2Vec para L2.
 
-### 9.8. Reproducibilidad
+### 8.8. Reproducibilidad
 
 El [notebook de la extensión](word2vec/extension_jerarquica/Extension_Jerarquica.ipynb) contiene la preparación de datos, entrenamiento, evaluación, bootstrap y generación de figuras. Está diseñado para Google Colab y reutiliza los archivos originales de `CORDIS_Word2Vec` en Google Drive, incluidos `word2vec_features.npz`, `jerarquia_EuroSciVoc.csv`, los checkpoints `mlp_L1.pth` y `mlp_optimizada.pth` y sus codificadores. El NPZ contiene las matrices estandarizadas y las etiquetas de las tres particiones originales; debe recuperarse del experimento básico, conservando el orden de las observaciones.
 
 Los checkpoints y codificadores de los seis especialistas se incluyen en `modelos/`, las métricas en `results/` y las figuras PNG y SVG en `figures/`. Las predicciones individuales y el dataset no se publican. La extensión no dispone de un script CLI independiente; su ejecución experimental se realiza mediante el notebook.
 
-### 9.9. Extensión adicional: ¿qué aporta el texto? (TF-IDF)
+### 8.9. Extensión adicional: ¿qué aporta el texto? (TF-IDF)
 
 Documentación específica: [TF-IDF y extensión](tfidf/README.md) · [notebook](tfidf/notebooks/Extension_TF_IDF.ipynb) · [resultados](tfidf/results/extension/).
 
-#### 9.9.1. Diseño del experimento
+#### 8.9.1. Diseño del experimento
 
 Se compararon tres configuraciones con las mismas 39 etiquetas y particiones: (A) solo metadatos administrativos, (B) solo texto mediante TF-IDF y (C) combinación TF-IDF + metadatos. En los tres casos se utilizó regresión logística, manteniendo el modelo de TF-IDF previo como referencia.
 
@@ -661,7 +689,7 @@ Los metadatos fueron: totalCost, ecMaxContribution, duración calculada como end
 
 La representación administrativa generó 56 características, que, al concatenarse con las 13.248 de TF-IDF, produjeron una matriz dispersa de 13.304 columnas. La combinación fue una concatenación directa, sin ajuste separado del peso relativo de cada bloque.
 
-#### 9.9.2. Selección de modelos en validación
+#### 8.9.2. Selección de modelos en validación
 
 | **Enfoque**         | **Mejor C** | **Accuracy validación** | **Macro-F1 validación** |
 |---------------------|-------------|-------------------------|-------------------------|
@@ -671,7 +699,7 @@ La representación administrativa generó 56 características, que, al concatena
 
 La regresión logística combinada se entrenó con solver saga, tol = 1e-3 y max_iter = 500; la referencia de solo texto utilizó el solver predeterminado de Scikit-learn y max_iter = 2000. Esta diferencia de optimización limita ligeramente la comparación estrictamente controlada entre ambos modelos.
 
-#### 9.9.3. Resultados definitivos sobre test
+#### 8.9.3. Resultados definitivos sobre test
 
 | **Enfoque**         | **Accuracy test** | **Macro-F1 test** | **Weighted-F1 test** |
 |---------------------|-------------------|-------------------|----------------------|
@@ -683,7 +711,7 @@ La regresión logística combinada se entrenó con solver saga, tol = 1e-3 y max
 
 *Comparación de macro-F1 en test entre los tres enfoques de la extensión.*
 
-#### 9.9.4. Incertidumbre y discusión
+#### 8.9.4. Incertidumbre y discusión
 
 Se emplearon 1.000 remuestreos bootstrap pareados de los mismos 4.798 proyectos de test. La diferencia se definió como macro-F1(combinado) − macro-F1(texto).
 
@@ -695,7 +723,7 @@ Se emplearon 1.000 remuestreos bootstrap pareados de los mismos 4.798 proyectos 
 
 El texto ofrece un rendimiento notablemente superior al de los metadatos empleados. Añadir estos metadatos no produjo una mejora puntual: el macro-F1 disminuyó 0,0091. Sin embargo, el intervalo de confianza pareado incluye cero, por lo que la diferencia no permite concluir que la combinación sea sistemáticamente peor. Esto no descarta que otras variables, pesos relativos o métodos de fusión puedan ser útiles.
 
-## 10. Conclusiones y limitaciones globales
+## 9. Conclusiones y limitaciones globales
 
 En el conjunto de pruebas L2, **BERT con fine-tuning** logra el mayor macro-F1 (0,4159) y accuracy (0,5977). Le sigue, según macro-F1, **TF-IDF con SVM lineal** (0,3575), mientras que **Word2Vec con MLP PyTorch** alcanza 0,3284. Al pasar al problema de seis clases L1, el orden de las mejores configuraciones se conserva: BERT con fine-tuning (0,6770), TF-IDF con SVM (0,6278) y Word2Vec con MLP (0,6033).
 
@@ -705,9 +733,9 @@ La extensión sobre metadatos muestra que **el texto es decisivo** para este con
 
 **Limitaciones metodológicas:** el desequilibrio y la ambigüedad entre categorías dificultan la clasificación fina; el macro-F1 L1 y L2 describe tareas distintas. Los resultados entre representaciones no incluyen aún un contraste pareado integral, ni la comprobación documental fila a fila de particiones comunes. La correspondencia oficial de algunas etiquetas L1 usadas en TF-IDF requiere cotejo con `SciVocCodes.xlsx`. La reproducción local verificada por TF-IDF corresponde a regresión logística; BERT y el resto de scripts necesitan evidencias de ejecución e hiperparámetros documentados. Estas limitaciones no invalidan los resultados descriptivos, pero restringen el alcance de las afirmaciones comparativas.
 
-## 11. Reproducibilidad y contribuciones
+## 10. Reproducibilidad y contribuciones
 
-### 11.1. Ejecución
+### 10.1. Ejecución
 
 ```
 git clone https://github.com/100472846/CORDIS-Classification.git
@@ -729,12 +757,12 @@ La prueba local de entrenamiento y evaluación de RL en Windows está realizada 
 
 **Alcance de la reproducción documentada.** Se conoce el procedimiento de generación de los CSV a partir del notebook EDA y se ha verificado la ejecución local de TF-IDF + RL en Windows. Para una reproducción integral del informe se necesitan además el notebook de preparación disponible en GitHub y las instrucciones y artefactos asociados a BERT y fine-tuning.
 
-### 11.2. Contribuciones
+### 10.2. Contribuciones
 
 | Integrante | Contribución |
 | --- | --- |
 | Rodrigo Ruiz Bustos | Word2Vec, regresión logística, MLP PyTorch, optimización, evaluación, análisis de incertidumbre y errores, clasificación L1, extensión jerárquica, scripts y documentación de reproducibilidad. |
 | Alin Nedelcu | TF-IDF, regresión logística, SVM L2/L1, extensión sobre texto y metadatos, análisis estadístico, notebooks, scripts y documentación específica de reproducibilidad. |
-| Paulino Merlo Sánchez | Preparación de datos, embeddings contextuales, clasificación sobre BERT congelado y fine-tuning del Transformer. |
+| Paulino Merlo Sánchez | Análisis y preparación de datos, embeddings contextuales (BERT), clasificación sobre BERT congelado (regresión logística y MLP PyTorch), optimización y fine-tuning del Transformer. |
 
 
