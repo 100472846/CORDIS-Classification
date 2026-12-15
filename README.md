@@ -35,7 +35,35 @@ La distribución de entrenamiento de las seis categorías de primer nivel es:
 | Humanidades | 803 | 31 |
 | Ciencias agrícolas | 453 | 27 |
 
-## 3. Representaciones de texto: BERT congelado
+## 3. Funcionamiento del modelo BERT
+
+BERT (Bidirectional Encoder Representations from Transformers) es un modelo de lenguaje basado en la arquitectura Transformer, diseñado para obtener representaciones contextuales del texto. A diferencia de los métodos tradicionales de representación textual, que asignan un valor o vector a cada palabra independientemente de su contexto, BERT tiene en cuenta las relaciones entre las palabras de una secuencia para construir sus representaciones.
+
+Su principal característica es el procesamiento bidireccional del lenguaje. Esto significa que, al representar una palabra, el modelo utiliza simultáneamente la información de las palabras que aparecen antes y después de ella. De esta manera, una misma palabra puede obtener representaciones diferentes dependiendo del contexto en el que aparezca.
+
+### 3.1. Arquitectura y procesamiento del texto
+
+El funcionamiento de BERT comienza con la tokenización del texto. El contenido se divide en unidades denominadas tokens, que pueden corresponder a palabras completas o fragmentos de palabras. A continuación, cada token se transforma en una representación numérica que incorpora información sobre el propio token y su posición dentro de la secuencia.
+
+Estas representaciones se procesan mediante una serie de capas Transformer Encoder. En cada capa se utiliza el mecanismo de self-attention (autoatención), que permite al modelo identificar las relaciones entre los distintos tokens de una secuencia y asignar diferentes niveles de importancia a la información que aportan. Como resultado, cada token obtiene una representación contextualizada que depende del conjunto del texto.
+
+BERT se preentrena sobre grandes cantidades de texto mediante tareas de aprendizaje autosupervisado. En su entrenamiento original se emplea principalmente el objetivo de Masked Language Modeling (MLM), que consiste en ocultar determinados tokens y entrenar al modelo para predecirlos a partir del contexto restante. Este proceso permite aprender patrones lingüísticos y relaciones semánticas sin necesitar etiquetas manuales para cada texto.
+
+### 3.2. Adaptación a la clasificación de textos
+
+Una vez preentrenado, BERT puede utilizarse para diferentes tareas de procesamiento del lenguaje natural. En clasificación de textos, se incorpora una capa clasificadora que utiliza la información contextual generada por el modelo para asignar una categoría al documento.
+
+En este proyecto se ha utilizado bert-base-uncased, una variante de BERT Base que procesa el texto en minúsculas. Este modelo genera representaciones de 768 dimensiones para cada token y admite secuencias de hasta 512 tokens en nuestra configuración experimental.
+
+Se han explorado dos estrategias de utilización:
+
+- **BERT congelado**: se mantienen fijos los parámetros del modelo preentrenado y se extraen representaciones vectoriales de los textos. Para obtener un único vector por proyecto, se aplica mean pooling, que calcula la media de las representaciones de los tokens válidos, excluyendo las posiciones de relleno mediante la máscara de atención. Los vectores resultantes, de 768 dimensiones, se utilizan posteriormente como entrada de clasificadores independientes, concretamente regresión logística y una red neuronal MLP.
+
+- **BERT fine-tuning**: se añade una capa de clasificación al modelo y se ajustan los parámetros de BERT durante el entrenamiento con los proyectos etiquetados. De esta forma, el modelo adapta las representaciones que genera a las características específicas de la tarea de clasificación temática. Se realizaron experimentos tanto con las 39 categorías EuroSciVoc de segundo nivel como con las 6 categorías de primer nivel.
+
+En conjunto, BERT permite aprovechar información contextual y semántica del lenguaje para representar los resúmenes de los proyectos y clasificarlos según su temática.
+
+## 4. Representaciones de texto: BERT congelado
 
 En el primer enfoque se utiliza `google-bert/bert-base-uncased` como extractor de características. Los parámetros de BERT permanecen congelados y cada resumen se representa mediante un vector de **768 dimensiones**.
 
@@ -45,7 +73,7 @@ Se obtiene la última capa oculta y se aplica *masked mean pooling* sobre los to
 
 Los embeddings se guardan en `bert_embeddings.npz` para reutilizarlos en los experimentos de regresión logística y MLP, evitando recalcular la extracción.
 
-### 3.1. Regresión logística: optimización
+### 4.1. Regresión logística: optimización
 
 Se evalúan ocho configuraciones con:
 
@@ -69,7 +97,7 @@ En test, el modelo obtiene **Accuracy = 0,4591** y **Macro-F1 = 0,2968**.
 
 ![Matriz de confusión de la regresión logística](docs/figures/matriz_confusion_regresion_logistica.png)
 
-### 3.2. MLP: optimización
+### 4.2. MLP: optimización
 
 El MLP recibe los embeddings de 768 dimensiones y contiene una capa oculta con activación ReLU, Dropout y una salida de 39 neuronas. Se exploran 8 configuraciones variando el tamaño de la capa oculta, Dropout y tasa de aprendizaje; el tamaño de lote se mantiene en 128.
 
@@ -98,7 +126,7 @@ Matriz de confusión normalizada del MLP:
 
 ![Matriz de confusión normalizada del MLP](docs/figures/matriz_confusion_mlp_normalizada.png)
 
-## 4. BERT Fine-tuning: clasificación de segundo nivel
+## 5. BERT Fine-tuning: clasificación de segundo nivel
 
 A diferencia del enfoque anterior, aquí se ajustan los pesos del propio Transformer para clasificar directamente los resúmenes en las 39 categorías EuroSciVoc de segundo nivel.
 
@@ -120,7 +148,7 @@ El mejor checkpoint es `checkpoint-6500`, con **Macro-F1 de validación = 0,4177
 
 Entre las confusiones más frecuentes se encuentran 73 → 47 y 35 → 49 (31 proyectos cada una), 49 → 35 (30), 73 → 43 (25) y 91 → 47 (22).
 
-## 5. BERT Fine-tuning: clasificación de primer nivel
+## 6. BERT Fine-tuning: clasificación de primer nivel
 
 Se agrupan las 39 categorías de segundo nivel en sus seis categorías EuroSciVoc de primer nivel. Se mantienen las mismas particiones y los mismos resúmenes tokenizados; cambia la granularidad de la variable objetivo.
 
@@ -150,9 +178,9 @@ Ciencias médicas y de la salud y ciencias naturales presentan los mejores F1. C
 
 ![Matriz de confusión de BERT Fine-tuning de primer nivel](docs/figures/matriz_confusion_bert_finetuning_nivel1.png)
 
-## 6. Comparación de resultados
+## 7. Comparación de resultados
 
-### 6.1. Modelos sobre las 39 categorías de segundo nivel
+### 7.1. Modelos sobre las 39 categorías de segundo nivel
 
 | Modelo | Accuracy (test) | Macro-F1 (test) | Weighted-F1 (test) |
 |---|---:|---:|---:|
@@ -162,7 +190,7 @@ Ciencias médicas y de la salud y ciencias naturales presentan los mejores F1. C
 
 BERT Fine-tuning obtiene el mejor resultado en las dos métricas agregadas mostradas: Accuracy y Macro-F1. En particular, su Macro-F1 supera al de los clasificadores entrenados sobre embeddings congelados.
 
-### 6.2. Comparación entre niveles de la taxonomía
+### 7.2. Comparación entre niveles de la taxonomía
 
 | Granularidad | Número de clases | Accuracy (test) | Macro-F1 (test) |
 |---|---:|---:|---:|
@@ -171,7 +199,7 @@ BERT Fine-tuning obtiene el mejor resultado en las dos métricas agregadas mostr
 
 El aumento de las métricas al pasar de 39 a 6 clases corresponde a una tarea menos granular. No debe interpretarse como una mejora del mismo problema de clasificación, sino como el efecto de agrupar categorías específicas en áreas científicas más amplias.
 
-## 7. Interpretación y limitaciones
+## 8. Interpretación y limitaciones
 
 - El desequilibrio entre categorías hace necesario priorizar Macro-F1 y acompañarlo de Accuracy, Weighted-F1 y métricas por clase.
 - Las clases minoritarias tienen pocos ejemplos en test y sus estimaciones de precision, recall y F1 pueden ser inestables.
@@ -179,7 +207,7 @@ El aumento de las métricas al pasar de 39 a 6 clases corresponde a una tarea me
 - La clasificación de primer nivel obtiene métricas mayores, pero resuelve una tarea distinta y más general.
 - Las etiquetas EuroSciVoc se construyen a partir de los términos asociados a los propios proyectos. Por tanto, las métricas evalúan la reproducción de esas etiquetas y no constituyen una validación independiente frente a anotaciones expertas.
 
-## 8. Estructura de los archivos
+## 9. Estructura de los archivos
 
 Una estructura recomendada para el repositorio es:
 
